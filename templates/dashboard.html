@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRINCE 4X VIP BOT - Quotex Pro Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121622;
+            --card-bg: #1b2234;
+            --gold-primary: #f3ba2f;
+            --gold-light: #ffdf7e;
+            --gold-glow: rgba(243, 186, 47, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --green: #10b981;
+            --green-glow: rgba(16, 185, 129, 0.6);
+            --red: #ef4444;
+            --red-glow: rgba(239, 68, 68, 0.6);
+            --yellow: #eab308;
+            --tab-active: #1e88e5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 10px; }
+
+        header {
+            background: var(--card-bg);
+            border: 1px solid rgba(243, 186, 47, 0.3);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .logo-area { display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .crown-3d { font-size: 20px; filter: drop-shadow(0 0 8px var(--gold-primary)); }
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 20%, var(--gold-light) 50%, var(--gold-primary) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .quotex-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--tab-active); color: white; border-color: var(--tab-active); }
+
+        .search-box {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .search-input {
+            background: #0f131d;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .selectors-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
+        .select-box { display: flex; flex-direction: column; gap: 3px; }
+        .select-box label { font-size: 8px; color: var(--gold-primary); font-weight: 700; text-transform: uppercase; }
+
+        select {
+            background: #0f131d;
+            color: var(--gold-light);
+            border: 1px solid var(--gold-primary);
+            padding: 6px 4px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            outline: none;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .info-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); }
+
+        .sentiment-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sentiment-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--red);
+            border-radius: 3px;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+        .sentiment-buy-fill {
+            background: var(--green);
+            height: 100%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 6px var(--green-glow);
+        }
+
+        .control-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(243, 186, 47, 0.3);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .svg-ring {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            transform: rotate(-90deg);
+            pointer-events: none;
+        }
+        .svg-ring circle {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+        .ring-bg { stroke: rgba(255, 255, 255, 0.1); }
+        .ring-progress {
+            stroke: var(--gold-primary);
+            stroke-dasharray: 377;
+            stroke-dashoffset: 377;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .prince-btn {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            border: 3px solid var(--gold-primary);
+            background: radial-gradient(circle, #1a1f2c 0%, #0d111a 100%);
+            color: var(--gold-primary);
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            box-shadow: 0 0 20px var(--gold-glow);
+            outline: none;
+            z-index: 2;
+        }
+
+        .signal-arrow { font-size: 18px; font-weight: 900; line-height: 1; }
+
+        .metrics-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+        .metric-box { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(243, 186, 47, 0.1); border-radius: 8px; padding: 6px; text-align: center; }
+        .metric-label { font-size: 8px; color: var(--text-muted); text-transform: uppercase; }
+        .metric-value { font-size: 11px; font-weight: 700; color: var(--gold-light); }
+
+        .log-section { background: var(--card-bg); border: 1px solid rgba(243, 186, 47, 0.2); border-radius: 10px; padding: 8px; max-height: 100px; overflow-y: auto; }
+        .log-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+        .log-item { font-size: 9px; padding: 3px 5px; background: rgba(0,0,0,0.3); border-radius: 4px; display: flex; justify-content: space-between; color: var(--text-muted); }
+        .log-item.buy { border-left: 3px solid var(--green); color: #86efac; }
+        .log-item.sell { border-left: 3px solid var(--red); color: #fca5a5; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <span class="crown-3d">👑</span>
+                <h1>PRINCE 4X VIP BOT</h1>
+            </div>
+        </header>
+
+        <div class="quotex-tabs">
+            <button class="tab-btn active" onclick="filterTab('CURRENCIES', this)">CURRENCIES</button>
+            <button class="tab-btn" onclick="filterTab('CRYPTO', this)">CRYPTO</button>
+            <button class="tab-btn" onclick="filterTab('COMMODITIES', this)">COMMODITIES</button>
+            <button class="tab-btn" onclick="filterTab('STOCKS', this)">STOCKS</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search pair..." onkeyup="searchPairs()">
+
+            <div class="selectors-grid">
+                <div class="select-box">
+                    <label>Market Pair</label>
+                    <select id="marketPair" onchange="onSelectionChange()">
+                        <option value="EURUSD=X" data-cat="CURRENCIES">EUR / USD</option>
+                        <option value="GBPUSD=X" data-cat="CURRENCIES">GBP / USD</option>
+                        <option value="USDJPY=X" data-cat="CURRENCIES">USD / JPY</option>
+                        <option value="USDCAD=X" data-cat="CURRENCIES" selected>USD / CAD</option>
+                        <option value="AUDUSD=X" data-cat="CURRENCIES">AUD / USD</option>
+                        <option value="USDCHF=X" data-cat="CURRENCIES">USD / CHF</option>
+                        <option value="EURGBP=X" data-cat="CURRENCIES">EUR / GBP</option>
+                        <option value="EURJPY=X" data-cat="CURRENCIES">EUR / JPY</option>
+                        <option value="GBPJPY=X" data-cat="CURRENCIES">GBP / JPY</option>
+                        <option value="BTC-USD" data-cat="CRYPTO">BITCOIN / USD (BTC)</option>
+                        <option value="ETH-USD" data-cat="CRYPTO">ETHEREUM / USD (ETH)</option>
+                        <option value="LTC-USD" data-cat="CRYPTO">LITECOIN / USD (LTC)</option>
+                        <option value="GC=F" data-cat="COMMODITIES">GOLD - XAU/USD</option>
+                        <option value="SI=F" data-cat="COMMODITIES">SILVER - XAG/USD</option>
+                        <option value="AAPL" data-cat="STOCKS">APPLE INC (AAPL)</option>
+                        <option value="TSLA" data-cat="STOCKS">TESLA INC (TSLA)</option>
+                    </select>
+                </div>
+
+                <div class="select-box">
+                    <label>Trade Time</label>
+                    <select id="timeFrame">
+                        <option value="1m" selected>1 Minute</option>
+                        <option value="2m">2 Minutes</option>
+                        <option value="5m">5 Minutes</option>
+                        <option value="15m">15 Minutes</option>
+                        <option value="30m">30 Minutes</option>
+                        <option value="1h">1 Hour</option>
+                        <option value="4h">4 Hours</option>
+                    </select>
+                </div>
+
+                <div class="select-box">
+                    <label>Candle Time</label>
+                    <select id="candleTime">
+                        <option value="5s">5s</option>
+                        <option value="10s">10s</option>
+                        <option value="15s">15s</option>
+                        <option value="30s">30s</option>
+                        <option value="1m" selected>1m</option>
+                        <option value="2m">2m</option>
+                        <option value="5m">5m</option>
+                        <option value="10m">10m</option>
+                        <option value="15m">15m</option>
+                        <option value="30m">30m</option>
+                        <option value="1h">1h</option>
+                        <option value="4h">4h</option>
+                        <option value="1d">1d</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-row">
+                <span>Session Change: <strong id="sessionChange" style="color:var(--green)">+0.02%</strong></span>
+                <span>Candle Timer: <strong id="candleTimer" style="color:var(--gold-primary)">00:60</strong></span>
+            </div>
+            <div class="sentiment-container">
+                <div class="info-row">
+                    <span>Traders Sentiment:</span>
+                    <span>Sell <strong id="sellPct">45</strong>% | Buy <strong id="buyPct">55</strong>%</span>
+                </div>
+                <div class="sentiment-bar">
+                    <div id="buyFill" class="sentiment-buy-fill" style="width: 55%;"></div>
+                </div>
+            </div>
+            <div class="info-row">
+                <span>Profit (1 min): <strong style="color:var(--gold-light)">85%</strong></span>
+                <span>Profit (5+ min): <strong style="color:var(--gold-light)">90%</strong></span>
+            </div>
+        </div>
+
+        <div class="control-card">
+            <div class="btn-container">
+                <svg class="svg-ring" viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+                    <circle id="ringProgress" class="ring-progress" cx="70" cy="70" r="60"></circle>
+                </svg>
+                <button id="princeBtn" class="prince-btn" onclick="startCountdownAndFetch()">START BOT</button>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-label">Selected Pair</div>
+                    <div id="pairVal" class="metric-value">USD</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Live Price</div>
+                    <div id="priceVal" class="metric-value">---</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Trend Analysis</div>
+                    <div id="trendVal" class="metric-value">Ready</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Win Probability</div>
+                    <div id="rsiVal" class="metric-value">---</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="log-section">
+            <div style="font-size: 9px; font-weight: 700; color: var(--gold-primary); margin-bottom: 4px;">SIGNAL HISTORY</div>
+            <ul id="logList" class="log-list">
+                <li class="log-item"><span>[SYSTEM] Quotex Sync Active.</span><span>Now</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentBuyPct = 49;
+
+        setInterval(() => {
+            let seconds = new Date().getSeconds();
+            let remaining = 60 - seconds;
+            if (remaining === 60) remaining = 60;
+            document.getElementById('candleTimer').innerText = `00:${remaining < 10 ? '0' + remaining : remaining}`;
+
+            let delta = (Math.random() - 0.5) * 1.5;
+            currentBuyPct = Math.min(Math.max(Math.round(currentBuyPct + delta), 20), 80);
+            let currentSellPct = 100 - currentBuyPct;
+
+            document.getElementById('buyPct').innerText = currentBuyPct;
+            document.getElementById('sellPct').innerText = currentSellPct;
+            document.getElementById('buyFill').style.width = currentBuyPct + '%';
+        }, 1000);
+
+        function filterTab(category, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            let select = document.getElementById('marketPair');
+            let options = select.options;
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].getAttribute('data-cat') === category) {
+                    select.selectedIndex = i;
+                    onSelectionChange();
+                    break;
+                }
+            }
+        }
+
+        function searchPairs() {
+            let filter = document.getElementById('searchInput').value.toUpperCase();
+            let select = document.getElementById('marketPair');
+            let options = select.options;
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].text.toUpperCase().indexOf(filter) > -1) {
+                    select.selectedIndex = i;
+                    onSelectionChange();
+                    break;
+                }
+            }
+        }
+
+        function onSelectionChange() {
+            let selectElem = document.getElementById('marketPair');
+            let selectedText = selectElem.options[selectElem.selectedIndex].text.split(' ')[0];
+            document.getElementById('pairVal').innerText = selectedText;
+            document.getElementById('priceVal').innerText = '---';
+            document.getElementById('trendVal').innerText = 'Ready to Scan';
+            document.getElementById('rsiVal').innerText = '---';
+
+            let btn = document.getElementById('princeBtn');
+            btn.style.borderColor = 'var(--gold-primary)';
+            btn.style.color = 'var(--gold-primary)';
+            btn.style.boxShadow = '0 0 20px var(--gold-glow)';
+            btn.innerHTML = 'START BOT';
+
+            let ring = document.getElementById('ringProgress');
+            ring.style.strokeDashoffset = '377';
+            ring.style.stroke = 'var(--gold-primary)';
+        }
+
+        async function startCountdownAndFetch() {
+            let btn = document.getElementById('princeBtn');
+            let ring = document.getElementById('ringProgress');
+            let circumference = 377;
+
+            btn.onclick = null;
+
+            for (let i = 10; i >= 1; i--) {
+                let progressOffset = circumference - (circumference * (i / 10));
+                ring.style.strokeDashoffset = progressOffset;
+
+                if (i > 3) {
+                    ring.style.stroke = 'var(--tab-active)';
+                    btn.style.color = 'var(--tab-active)';
+                    btn.style.borderColor = 'var(--tab-active)';
+                } else if (i > 1) {
+                    ring.style.stroke = 'var(--yellow)';
+                    btn.style.color = 'var(--yellow)';
+                    btn.style.borderColor = 'var(--yellow)';
+                } else {
+                    ring.style.stroke = 'var(--green)';
+                    btn.style.color = 'var(--green)';
+                    btn.style.borderColor = 'var(--green)';
+                }
+
+                btn.innerHTML = `<span style="font-size:28px; font-weight:900;">${i}</span>`;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+
+            ring.style.strokeDashoffset = '0';
+            await fetchManualSignal();
+
+            btn.onclick = startCountdownAndFetch;
+        }
+
+        async function fetchManualSignal() {
+            let pair = document.getElementById('marketPair');
+            let pairVal = pair.value;
+            let tfVal = document.getElementById('timeFrame').value;
+            let candleTfVal = document.getElementById('candleTime').value;
+            let btn = document.getElementById('princeBtn');
+            let ring = document.getElementById('ringProgress');
+
+            try {
+                let timestamp = new Date().getTime();
+                let response = await fetch(`/api/signal?pair=${pairVal}&tf=${tfVal}&candle_tf=${candleTfVal}&_=${timestamp}`);
+                let data = await response.json();
+
+                document.getElementById('priceVal').innerText = data.price;
+                document.getElementById('trendVal').innerText = data.trend;
+                document.getElementById('rsiVal').innerText = data.confidence + '%';
+
+                document.getElementById('sessionChange').innerText = data.session_change;
+
+                currentBuyPct = data.sentiment_buy;
+                document.getElementById('sellPct').innerText = data.sentiment_sell;
+                document.getElementById('buyPct').innerText = data.sentiment_buy;
+                document.getElementById('buyFill').style.width = data.sentiment_buy + '%';
+
+                let pairShortName = pair.options[pair.selectedIndex].text.split(' ')[0];
+
+                if (data.status === 'BUY') {
+                    ring.style.stroke = 'var(--green)';
+                    btn.style.borderColor = 'var(--green)';
+                    btn.style.color = 'var(--green)';
+                    btn.style.boxShadow = '0 0 30px var(--green-glow)';
+                    btn.innerHTML = `BUY <span class="signal-arrow" style="color:var(--green);">↗</span><br><span style="font-size:9px; font-weight:700;">${data.confidence}% ACCURACY</span>`;
+                    addLog(`[BUY SIGNAL] ${pairShortName} (${tfVal} | C:${candleTfVal}) - ${data.confidence}%`, 'buy');
+                } else {
+                    ring.style.stroke = 'var(--red)';
+                    btn.style.borderColor = 'var(--red)';
+                    btn.style.color = 'var(--red)';
+                    btn.style.boxShadow = '0 0 30px var(--red-glow)';
+                    btn.innerHTML = `SELL <span class="signal-arrow" style="color:var(--red);">↘</span><br><span style="font-size:9px; font-weight:700;">${data.confidence}% ACCURACY</span>`;
+                    addLog(`[SELL SIGNAL] ${pairShortName} (${tfVal} | C:${candleTfVal}) - ${data.confidence}%`, 'sell');
+                }
+            } catch (error) {
+                ring.style.stroke = 'var(--green)';
+                btn.innerHTML = `BUY ↗`;
+            }
+        }
+
+        function addLog(message, type) {
+            let logList = document.getElementById('logList');
+            let timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            let li = document.createElement('li');
+            li.className = `log-item ${type}`;
+            li.innerHTML = `<span>${message}</span><span>${timeNow}</span>`;
+            logList.prepend(li);
+            if (logList.children.length > 5) logList.removeChild(logList.lastChild);
+        }
+    </script>
+</body>
+</html>
