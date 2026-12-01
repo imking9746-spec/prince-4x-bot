@@ -88,7 +88,7 @@
             outline: none;
         }
 
-        .selectors-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
+        .selectors-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
         .select-box { display: flex; flex-direction: column; gap: 3px; }
         .select-box label { font-size: 8px; color: var(--gold-primary); font-weight: 700; text-transform: uppercase; }
 
@@ -96,9 +96,9 @@
             background: #0f131d;
             color: var(--gold-light);
             border: 1px solid var(--gold-primary);
-            padding: 6px 4px;
+            padding: 6px;
             border-radius: 6px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 600;
             outline: none;
             width: 100%;
@@ -205,7 +205,7 @@
         .metrics-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
         .metric-box { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(243, 186, 47, 0.1); border-radius: 8px; padding: 6px; text-align: center; }
         .metric-label { font-size: 8px; color: var(--text-muted); text-transform: uppercase; }
-        .metric-value { font-size: 11px; font-weight: 700; color: var(--gold-light); }
+        .metric-value { font-size: 10px; font-weight: 700; color: var(--gold-light); }
 
         .log-section { background: var(--card-bg); border: 1px solid rgba(243, 186, 47, 0.2); border-radius: 10px; padding: 8px; max-height: 100px; overflow-y: auto; }
         .log-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
@@ -233,15 +233,15 @@
 
         <div class="search-box">
             <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search pair..." onkeyup="searchPairs()">
-
+            
             <div class="selectors-grid">
                 <div class="select-box">
                     <label>Market Pair</label>
                     <select id="marketPair" onchange="onSelectionChange()">
                         <option value="EURUSD=X" data-cat="CURRENCIES">EUR / USD</option>
-                        <option value="GBPUSD=X" data-cat="CURRENCIES">GBP / USD</option>
+                        <option value="GBPUSD=X" data-cat="CURRENCIES" selected>GBP / USD</option>
                         <option value="USDJPY=X" data-cat="CURRENCIES">USD / JPY</option>
-                        <option value="USDCAD=X" data-cat="CURRENCIES" selected>USD / CAD</option>
+                        <option value="USDCAD=X" data-cat="CURRENCIES">USD / CAD</option>
                         <option value="AUDUSD=X" data-cat="CURRENCIES">AUD / USD</option>
                         <option value="USDCHF=X" data-cat="CURRENCIES">USD / CHF</option>
                         <option value="EURGBP=X" data-cat="CURRENCIES">EUR / GBP</option>
@@ -258,34 +258,17 @@
                 </div>
 
                 <div class="select-box">
-                    <label>Trade Time</label>
+                    <label>Timeframe</label>
                     <select id="timeFrame">
+                        <option value="10s">10 Seconds</option>
+                        <option value="15s">15 Seconds</option>
+                        <option value="30s">30 Seconds</option>
                         <option value="1m" selected>1 Minute</option>
                         <option value="2m">2 Minutes</option>
                         <option value="5m">5 Minutes</option>
+                        <option value="10m">10 Minutes</option>
                         <option value="15m">15 Minutes</option>
                         <option value="30m">30 Minutes</option>
-                        <option value="1h">1 Hour</option>
-                        <option value="4h">4 Hours</option>
-                    </select>
-                </div>
-
-                <div class="select-box">
-                    <label>Candle Time</label>
-                    <select id="candleTime">
-                        <option value="5s">5s</option>
-                        <option value="10s">10s</option>
-                        <option value="15s">15s</option>
-                        <option value="30s">30s</option>
-                        <option value="1m" selected>1m</option>
-                        <option value="2m">2m</option>
-                        <option value="5m">5m</option>
-                        <option value="10m">10m</option>
-                        <option value="15m">15m</option>
-                        <option value="30m">30m</option>
-                        <option value="1h">1h</option>
-                        <option value="4h">4h</option>
-                        <option value="1d">1d</option>
                     </select>
                 </div>
             </div>
@@ -293,7 +276,7 @@
 
         <div class="info-panel">
             <div class="info-row">
-                <span>Session Change: <strong id="sessionChange" style="color:var(--green)">+0.02%</strong></span>
+                <span>Session Change: <strong id="sessionChange" style="color:var(--green)">+0.6%</strong></span>
                 <span>Candle Timer: <strong id="candleTimer" style="color:var(--gold-primary)">00:60</strong></span>
             </div>
             <div class="sentiment-container">
@@ -323,7 +306,7 @@
             <div class="metrics-grid">
                 <div class="metric-box">
                     <div class="metric-label">Selected Pair</div>
-                    <div id="pairVal" class="metric-value">USD</div>
+                    <div id="pairVal" class="metric-value">GBPUSD</div>
                 </div>
                 <div class="metric-box">
                     <div class="metric-label">Live Price</div>
@@ -349,7 +332,7 @@
     </div>
 
     <script>
-        let currentBuyPct = 49;
+        let currentBuyPct = 55;
 
         setInterval(() => {
             let seconds = new Date().getSeconds();
@@ -444,7 +427,6 @@
 
             ring.style.strokeDashoffset = '0';
             await fetchManualSignal();
-
             btn.onclick = startCountdownAndFetch;
         }
 
@@ -452,19 +434,18 @@
             let pair = document.getElementById('marketPair');
             let pairVal = pair.value;
             let tfVal = document.getElementById('timeFrame').value;
-            let candleTfVal = document.getElementById('candleTime').value;
             let btn = document.getElementById('princeBtn');
             let ring = document.getElementById('ringProgress');
 
             try {
                 let timestamp = new Date().getTime();
-                let response = await fetch(`/api/signal?pair=${pairVal}&tf=${tfVal}&candle_tf=${candleTfVal}&_=${timestamp}`);
+                let response = await fetch(`/api/signal?pair=${encodeURIComponent(pairVal)}&tf=${encodeURIComponent(tfVal)}&_=${timestamp}`);
+                if (!response.ok) throw new Error('Network error');
                 let data = await response.json();
 
                 document.getElementById('priceVal').innerText = data.price;
                 document.getElementById('trendVal').innerText = data.trend;
                 document.getElementById('rsiVal').innerText = data.confidence + '%';
-
                 document.getElementById('sessionChange').innerText = data.session_change;
 
                 currentBuyPct = data.sentiment_buy;
@@ -480,18 +461,21 @@
                     btn.style.color = 'var(--green)';
                     btn.style.boxShadow = '0 0 30px var(--green-glow)';
                     btn.innerHTML = `BUY <span class="signal-arrow" style="color:var(--green);">↗</span><br><span style="font-size:9px; font-weight:700;">${data.confidence}% ACCURACY</span>`;
-                    addLog(`[BUY SIGNAL] ${pairShortName} (${tfVal} | C:${candleTfVal}) - ${data.confidence}%`, 'buy');
+                    addLog(`[BUY SIGNAL] ${pairShortName} (${tfVal}) - ${data.confidence}%`, 'buy');
                 } else {
                     ring.style.stroke = 'var(--red)';
                     btn.style.borderColor = 'var(--red)';
                     btn.style.color = 'var(--red)';
                     btn.style.boxShadow = '0 0 30px var(--red-glow)';
                     btn.innerHTML = `SELL <span class="signal-arrow" style="color:var(--red);">↘</span><br><span style="font-size:9px; font-weight:700;">${data.confidence}% ACCURACY</span>`;
-                    addLog(`[SELL SIGNAL] ${pairShortName} (${tfVal} | C:${candleTfVal}) - ${data.confidence}%`, 'sell');
+                    addLog(`[SELL SIGNAL] ${pairShortName} (${tfVal}) - ${data.confidence}%`, 'sell');
                 }
             } catch (error) {
-                ring.style.stroke = 'var(--green)';
-                btn.innerHTML = `BUY ↗`;
+                ring.style.stroke = 'var(--red)';
+                btn.style.borderColor = 'var(--red)';
+                btn.style.color = 'var(--red)';
+                btn.innerHTML = `RETRY`;
+                addLog(`[ERROR] Signal fetch failed, retry.`, 'sell');
             }
         }
 
